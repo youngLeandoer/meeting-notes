@@ -13,5 +13,5 @@
     "experimentalDecorators": true,
     "types": ["node"]
   },
-  "include": ["server", "shared", "tests", "e2e", "playwright.config.ts"]
+  "include": ["api", "server", "shared", "tests", "e2e", "playwright.config.ts"]
 }
