@@ -68,7 +68,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
     if (path === '/healthz')
-      return new Response('ok', { headers: { ...noStore, 'X-Replika-Version': 'indexed-v1' } });
+      return new Response('ok', {
+        headers: { ...noStore, 'X-Replika-Version': 'indexed-json-v2' },
+      });
     const token = env.DEMO_ACCESS_TOKEN?.trim();
     if (!token || token.length < 16 || !/^[\x21-\x7e]+$/.test(token))
       return error(503, 'Сервер не настроен. Обратитесь к владельцу приложения.');

@@ -23,6 +23,7 @@ test('Cloudflare использует GPT-OSS-120B и сверяет поруч�
       assert.equal(body.model, '@cf/openai/gpt-oss-120b');
       assert.equal(body.max_tokens, 4096);
       assert.equal(body.reasoning_effort, 'low');
+      assert.deepEqual(body.response_format, { type: 'json_object' });
       assert.equal(body.messages[1].content, '1 Выпуск в пятницу. Аня подготовит макет.');
       assert.equal(new Headers(options?.headers).get('authorization'), 'Bearer test-key');
       return Response.json({
@@ -62,6 +63,21 @@ test('Cloudflare использует GPT-OSS-120B и сверяет поруч�
       },
     ]);
     assert.equal(calls, 1);
+    globalThis.fetch = async () =>
+      Response.json({
+        choices: [
+          {
+            finish_reason: 'stop',
+            message: { content: '{"summary":"Обсудили продажи.","tasks":[]}' },
+          },
+        ],
+      });
+    const noTasks = await server
+      .post('/api/meetings/summarize')
+      .set('X-Meeting-Mode', 'cloudflare')
+      .send({ text: 'Обсудили продажи. Новых поручений не было.' })
+      .expect(200);
+    assert.deepEqual(noTasks.body, { summary: 'Обсудили продажи.', tasks: [] });
     globalThis.fetch = async () => new Response('provider diagnostic', { status: 429 });
     const limited = await server
       .post('/api/meetings/summarize')

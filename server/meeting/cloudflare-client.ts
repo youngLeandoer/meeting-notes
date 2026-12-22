@@ -36,13 +36,15 @@ export async function cloudflareSummarize(
           model: '@cf/openai/gpt-oss-120b',
           max_tokens: 4096,
           reasoning_effort: 'low',
+          temperature: 0.1,
+          response_format: { type: 'json_object' },
           stream: false,
           messages: [
             {
               role: 'system',
               content:
                 finalInstructions +
-                '\nВерни только JSON. Указывай целый номер line из расшифровки; не копируй цитаты.',
+                '\nВерни только JSON-объект с двумя обязательными полями summary (строка) и tasks (массив). Каждый элемент tasks содержит line (целое число), title (строка), owner и deadline (строка или null). Указывай номер line из расшифровки; не копируй цитаты. Если новых поручений нет, tasks обязательно []. Summary всегда содержит тему и окончательные решения, включая общую согласованную дату выпуска, если она есть. Не заменяй summary перечислением задач. Пример встречи без поручений: «Обсудили результаты прошлого месяца». Ответ: {"summary":"Команда обсудила результаты прошлого месяца.","tasks":[]}.',
             },
             { role: 'user', content: numbered },
           ],
@@ -75,7 +77,10 @@ export async function cloudflareSummarize(
         502,
         'Модель не закончила ответ. Повторите запрос или разделите встречу.',
       );
-    const content = choice.message.content
+    const raw = choice.message?.content;
+    if (raw === null || raw === undefined || raw === '')
+      throw new CloudflareError(502, 'Модель вернула пустой результат. Повторите запрос.');
+    const content = (typeof raw === 'string' ? raw : JSON.stringify(raw))
       .trim()
       .replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1');
     return parseSelectedNotes(content, lines);
