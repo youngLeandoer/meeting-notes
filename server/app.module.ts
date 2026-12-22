@@ -5,6 +5,7 @@ import type { Mode } from '../shared/meeting';
 import { MeetingController } from './meeting/meeting.controller';
 import { MeetingService } from './meeting/meeting.service';
 import { DeepSeekService, FreeInferenceService } from './meeting/deepseek.service';
+import { CloudflareService } from './meeting/cloudflare.service';
 import { GroqService } from './meeting/groq.service';
 import { DemoService } from './meeting/demo.service';
 import { OllamaService } from './meeting/ollama.service';
@@ -13,6 +14,7 @@ const services = {
   deepseek: DeepSeekService,
   freeinference: FreeInferenceService,
   groq: GroqService,
+  cloudflare: CloudflareService,
   demo: DemoService,
   ollama: OllamaService,
 };

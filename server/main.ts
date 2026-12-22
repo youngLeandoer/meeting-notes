@@ -11,9 +11,10 @@ function getMode(): Mode {
     provider !== 'ollama' &&
     provider !== 'deepseek' &&
     provider !== 'freeinference' &&
-    provider !== 'groq'
+    provider !== 'groq' &&
+    provider !== 'cloudflare'
   ) {
-    throw new Error('В LLM_PROVIDER укажите ollama, deepseek, freeinference или groq.');
+    throw new Error('В LLM_PROVIDER укажите ollama, deepseek, freeinference, groq или cloudflare.');
   }
   return provider;
 }
@@ -24,7 +25,7 @@ async function main() {
   const port = development ? 3000 : Number(process.env.PORT ?? 3000);
   const host = development ? '127.0.0.1' : process.env.HOST || '127.0.0.1';
   const publicCloud =
-    (mode === 'deepseek' || mode === 'freeinference' || mode === 'groq') &&
+    (mode === 'deepseek' || mode === 'freeinference' || mode === 'groq' || mode === 'cloudflare') &&
     !['127.0.0.1', 'localhost', '::1'].includes(host);
   const accessToken = process.env.DEMO_ACCESS_TOKEN?.trim();
   if (
@@ -32,11 +33,15 @@ async function main() {
     (!accessToken ||
       accessToken.length < 16 ||
       !(
-        mode === 'groq'
-          ? process.env.GROQ_API_KEY
-          : mode === 'freeinference'
-            ? process.env.FREEINFERENCE_API_KEY
-            : process.env.DEEPSEEK_API_KEY
+        mode === 'cloudflare'
+          ? /^[a-f0-9]{32}$/i.test(process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? '')
+            ? process.env.CLOUDFLARE_API_TOKEN
+            : undefined
+          : mode === 'groq'
+            ? process.env.GROQ_API_KEY
+            : mode === 'freeinference'
+              ? process.env.FREEINFERENCE_API_KEY
+              : process.env.DEEPSEEK_API_KEY
       )?.trim())
   ) {
     throw new Error(

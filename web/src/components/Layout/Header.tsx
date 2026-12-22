@@ -64,6 +64,8 @@ export function Header({ mode }: { mode?: Mode }) {
               {mode === 'ollama' &&
                 'Текст обработает DeepSeek R1 8B в Ollama на вашем компьютере. Первый запуск может занять больше времени.'}
               {mode === 'deepseek' && 'Сервер передаст текст облачной модели DeepSeek V4 Pro.'}
+              {mode === 'cloudflare' &&
+                'Сервер передаст текст модели OpenAI GPT-OSS-120B через Cloudflare.'}
               {mode === 'groq' && 'Сервер передаст текст модели OpenAI GPT-OSS-120B через Groq.'}
               {mode === 'freeinference' &&
                 'Сервер использует DeepSeek V4 Flash через бесплатный исследовательский сервис FreeInference. Не отправляйте реальные конфиденциальные встречи.'}

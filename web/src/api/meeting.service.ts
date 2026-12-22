@@ -3,7 +3,7 @@ import { localTimeoutMs, type MeetingNotes, type Mode } from '../../../shared/me
 
 export async function getMode(): Promise<Mode> {
   const { data } = await axios.get('/api/meetings/mode', { timeout: 5000 });
-  if (!['ollama', 'deepseek', 'freeinference', 'groq', 'demo'].includes(data?.mode))
+  if (!['ollama', 'deepseek', 'freeinference', 'groq', 'cloudflare', 'demo'].includes(data?.mode))
     throw new Error('Неизвестный режим');
   return data.mode;
 }
