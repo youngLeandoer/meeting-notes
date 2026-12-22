@@ -1,6 +1,5 @@
 import type { MeetingNotes } from '../../shared/meeting';
-import { INSTRUCTIONS } from './prompt';
-import { parseNotes } from './meeting-result';
+import { finalInstructions, parseSelectedNotes, splitTranscript } from './meeting-parts';
 
 export class CloudflareError extends Error {
   constructor(
@@ -21,6 +20,8 @@ export async function cloudflareSummarize(
   if (!key || !account || !/^[a-f0-9]{32}$/i.test(account))
     throw new CloudflareError(503, 'На сервере не настроен доступ к Cloudflare.');
 
+  const lines = splitTranscript(text).flat();
+  const numbered = lines.map((line, index) => index + 1 + ' ' + line).join('\n');
   const signal = AbortSignal.timeout(100_000);
   let response: Response;
   try {
@@ -37,8 +38,13 @@ export async function cloudflareSummarize(
           reasoning_effort: 'low',
           stream: false,
           messages: [
-            { role: 'system', content: INSTRUCTIONS },
-            { role: 'user', content: text },
+            {
+              role: 'system',
+              content:
+                finalInstructions +
+                '\nВерни только JSON. Указывай целый номер line из расшифровки; не копируй цитаты.',
+            },
+            { role: 'user', content: numbered },
           ],
         }),
       },
@@ -64,9 +70,17 @@ export async function cloudflareSummarize(
   try {
     const payload = await response.json();
     const choice = payload.choices[0];
-    if (choice.finish_reason !== 'stop') throw new Error('Неполный ответ');
-    return parseNotes(choice.message.content, text);
-  } catch {
+    if (choice.finish_reason !== 'stop')
+      throw new CloudflareError(
+        502,
+        'Модель не закончила ответ. Повторите запрос или разделите встречу.',
+      );
+    const content = choice.message.content
+      .trim()
+      .replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1');
+    return parseSelectedNotes(content, lines);
+  } catch (error) {
+    if (error instanceof CloudflareError) throw error;
     if (signal.aborted)
       throw new CloudflareError(504, 'Ответ занял слишком много времени. Повторите запрос.');
     throw new CloudflareError(

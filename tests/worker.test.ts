@@ -30,7 +30,7 @@ test('Worker защищает сайт и API, валидирует ввод и 
                     title: 'Подготовить макет',
                     owner: 'Аня',
                     deadline: null,
-                    evidence: 'Аня подготовит макет',
+                    line: 1,
                   },
                 ],
               }),
@@ -68,7 +68,14 @@ test('Worker защищает сайт и API, валидирует ввод и 
     assert.equal(valid.status, 200);
     assert.deepEqual(await valid.json(), {
       summary: 'Аня подготовит макет.',
-      tasks: [{ title: 'Подготовить макет', owner: 'Аня', deadline: null }],
+      tasks: [
+        {
+          title: 'Подготовить макет',
+          owner: 'Аня',
+          deadline: null,
+          source: 'Аня подготовит макет.',
+        },
+      ],
     });
     env.RATE_LIMITER.limit = async () => ({ success: false });
     assert.equal((await worker.fetch(post({ text: 'Тест встречи' }), env)).status, 429);

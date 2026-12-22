@@ -25,7 +25,7 @@ ollama pull deepseek-r1:8b
 
 ### Облачный режим через Cloudflare
 
-Создайте токен Workers AI и найдите Account ID по [инструкции Cloudflare](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Установите `LLM_PROVIDER=cloudflare`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`. Используется OpenAI GPT-OSS-120B через совместимый Chat Completions API; JSON и цитаты проверяются на сервере. На бесплатном тарифе Workers AI действует [ежедневный лимит](https://developers.cloudflare.com/workers-ai/platform/pricing/). Это открытая модель OpenAI, не новейшая закрытая frontier-модель.
+Создайте токен Workers AI и найдите Account ID по [инструкции Cloudflare](https://developers.cloudflare.com/workers-ai/get-started/rest-api/). Установите `LLM_PROVIDER=cloudflare`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`. Используется OpenAI GPT-OSS-120B через совместимый Chat Completions API; JSON проверяется на сервере, задачи привязываются к пронумерованным исходным репликам. На бесплатном тарифе Workers AI действует [ежедневный лимит](https://developers.cloudflare.com/workers-ai/platform/pricing/). Это открытая модель OpenAI, не новейшая закрытая frontier-модель.
 
 ### Облачный режим через Groq
 

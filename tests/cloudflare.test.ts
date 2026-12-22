@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import request from 'supertest';
 import { createApp } from '../server/app';
 
-test('Cloudflare использует GPT-OSS-120B и проверяет цитаты', async () => {
+test('Cloudflare использует GPT-OSS-120B и сверяет поручения по номерам реплик', async () => {
   const app = await createApp('cloudflare');
   const nativeFetch = globalThis.fetch;
   const previous = process.env.CLOUDFLARE_API_TOKEN;
@@ -23,6 +23,7 @@ test('Cloudflare использует GPT-OSS-120B и проверяет цит�
       assert.equal(body.model, '@cf/openai/gpt-oss-120b');
       assert.equal(body.max_tokens, 4096);
       assert.equal(body.reasoning_effort, 'low');
+      assert.equal(body.messages[1].content, '1 Выпуск в пятницу. Аня подготовит макет.');
       assert.equal(new Headers(options?.headers).get('authorization'), 'Bearer test-key');
       return Response.json({
         choices: [
@@ -36,7 +37,7 @@ test('Cloudflare использует GPT-OSS-120B и проверяет цит�
                     title: 'Подготовить макет',
                     owner: 'Аня',
                     deadline: 'в пятницу',
-                    evidence: 'Аня подготовит макет',
+                    line: 1,
                   },
                 ],
               }),
@@ -53,7 +54,12 @@ test('Cloudflare использует GPT-OSS-120B и проверяет цит�
       .send({ text: 'Выпуск в пятницу. Аня подготовит макет.' })
       .expect(200);
     assert.deepEqual(result.body.tasks, [
-      { title: 'Подготовить макет', owner: 'Аня', deadline: null },
+      {
+        title: 'Подготовить макет',
+        owner: 'Аня',
+        deadline: null,
+        source: 'Выпуск в пятницу. Аня подготовит макет.',
+      },
     ]);
     assert.equal(calls, 1);
     globalThis.fetch = async () => new Response('provider diagnostic', { status: 429 });
