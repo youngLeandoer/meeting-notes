@@ -207,6 +207,8 @@ export function MeetingPage() {
           <LockKeyhole size={15} />
           {mode === 'demo' && 'Демо работает на встроенном примере без обращения к модели.'}
           {mode === 'deepseek' && 'Текст передаётся DeepSeek. Приложение не сохраняет расшифровку.'}
+          {mode === 'groq' &&
+            'Текст передаётся OpenAI GPT-OSS-120B через Groq. Приложение не сохраняет расшифровку.'}
           {mode === 'freeinference' &&
             'DeepSeek V4 Flash через FreeInference. Только тестовые данные.'}
           {mode === 'ollama' && 'DeepSeek R1 8B в Ollama обрабатывает текст на этом компьютере.'}
