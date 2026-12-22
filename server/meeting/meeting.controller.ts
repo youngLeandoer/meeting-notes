@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   ConflictException,
   Controller,
@@ -26,11 +27,20 @@ export class MeetingController {
   @Post('summarize')
   @HttpCode(200)
   @Header('Cache-Control', 'no-store')
-  summarize(@Body() dto: MeetingDto, @Headers('x-meeting-mode') expectedMode?: string) {
+  summarize(
+    @Body() dto: MeetingDto,
+    @Headers('x-meeting-mode') expectedMode?: string,
+    @Headers('x-demo-data-confirmed') confirmed?: string,
+  ) {
     // Открытая вкладка могла пережить перезапуск сервера с другим провайдером.
     if (expectedMode && expectedMode !== this.service.mode) {
       throw new ConflictException(
         'Режим обработки изменился. Скопируйте текст и обновите страницу.',
+      );
+    }
+    if (this.service.mode === 'freeinference' && confirmed !== 'true') {
+      throw new BadRequestException(
+        'Подтвердите, что текст вымышленный или обезличенный и не содержит конфиденциальных данных.',
       );
     }
     return this.service.summarize(dto.text.trim());

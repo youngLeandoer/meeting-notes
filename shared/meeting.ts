@@ -1,4 +1,4 @@
-export type Mode = 'ollama' | 'deepseek' | 'demo';
+export type Mode = 'ollama' | 'deepseek' | 'freeinference' | 'demo';
 
 export const MAX_LENGTH = 30_000;
 // Короткие встречи не требуют дополнительного промпта; большие могут не

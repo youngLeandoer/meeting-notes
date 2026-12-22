@@ -134,3 +134,16 @@
     gap: 0;
   }
 }
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  font: var(--caption);
+  color: var(--text-secondary);
+}
+.consent input {
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}

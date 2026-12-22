@@ -3,18 +3,22 @@ import { localTimeoutMs, type MeetingNotes, type Mode } from '../../../shared/me
 
 export async function getMode(): Promise<Mode> {
   const { data } = await axios.get('/api/meetings/mode', { timeout: 5000 });
-  if (!['ollama', 'deepseek', 'demo'].includes(data?.mode)) throw new Error('Неизвестный режим');
+  if (!['ollama', 'deepseek', 'freeinference', 'demo'].includes(data?.mode))
+    throw new Error('Неизвестный режим');
   return data.mode;
 }
 
-export async function summarize(text: string, mode: Mode) {
+export async function summarize(text: string, mode: Mode, confirmed = false) {
   try {
     const { data } = await axios.post<MeetingNotes>(
       '/api/meetings/summarize',
       { text },
       {
         timeout: mode === 'ollama' ? localTimeoutMs(text) + 10_000 : 110_000,
-        headers: { 'X-Meeting-Mode': mode },
+        headers: {
+          'X-Meeting-Mode': mode,
+          ...(mode === 'freeinference' && confirmed ? { 'X-Demo-Data-Confirmed': 'true' } : {}),
+        },
       },
     );
     if (typeof data?.summary !== 'string' || !Array.isArray(data?.tasks)) {

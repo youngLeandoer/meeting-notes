@@ -38,13 +38,14 @@ export function MeetingPage() {
   const text = watch('text');
   const length = Array.from(text).length;
   const [pasteError, setPasteError] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const result = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const busy = useRef(false);
   const { data, error, mutate, isPending, reset } = useMutation({
     mutationFn: (text: string) => {
       if (!mode) throw new Error('Нет связи с сервером.');
-      return summarize(text, mode);
+      return summarize(text, mode, confirmed);
     },
     networkMode: 'always',
     retry: false,
@@ -61,6 +62,7 @@ export function MeetingPage() {
 
   function changed() {
     setPasteError(false);
+    setConfirmed(false);
     if (data || error) reset();
   }
   function replace(value: string) {
@@ -84,7 +86,7 @@ export function MeetingPage() {
     }
   }
   const submit = handleSubmit(({ text }) => {
-    if (busy.current || !mode) return;
+    if (busy.current || !mode || (mode === 'freeinference' && !confirmed)) return;
     busy.current = true;
     setPasteError(false);
     mutate(text.trim());
@@ -165,12 +167,26 @@ export function MeetingPage() {
                   </>
                 }
               />
+              {mode === 'freeinference' && (
+                <label className={s.consent}>
+                  <input
+                    type="checkbox"
+                    checked={confirmed}
+                    disabled={isPending}
+                    onChange={(e) => setConfirmed(e.target.checked)}
+                  />
+                  <span>
+                    Подтверждаю, что текст вымышленный или обезличенный. FreeInference может
+                    сохранять запросы для исследований; не вводите личные и конфиденциальные данные.
+                  </span>
+                </label>
+              )}
               <Button
                 type="submit"
                 className={s.submit}
                 stretched
                 loading={isPending}
-                disabled={!mode}
+                disabled={!mode || (mode === 'freeinference' && !confirmed)}
                 leftIcon={error ? <RotateCw /> : <Sparkles />}
                 rightIcon={<kbd aria-hidden="true">{mac ? '⌘' : 'Ctrl'} ↵</kbd>}
               >
@@ -179,13 +195,20 @@ export function MeetingPage() {
             </form>
           </FormCard>
           <div className={s.result} ref={result}>
-            <ResultPanel data={data} busy={isPending} longMeeting={mode === 'ollama' && text.trim().length > LOCAL_PART_LENGTH} error={error?.message} />
+            <ResultPanel
+              data={data}
+              busy={isPending}
+              longMeeting={mode === 'ollama' && text.trim().length > LOCAL_PART_LENGTH}
+              error={error?.message}
+            />
           </div>
         </div>
         <p className={s.privacy}>
           <LockKeyhole size={15} />
           {mode === 'demo' && 'Демо работает на встроенном примере без обращения к модели.'}
           {mode === 'deepseek' && 'Текст передаётся DeepSeek. Приложение не сохраняет расшифровку.'}
+          {mode === 'freeinference' &&
+            'DeepSeek V4 Flash через FreeInference. Только тестовые данные.'}
           {mode === 'ollama' && 'DeepSeek R1 8B в Ollama обрабатывает текст на этом компьютере.'}
           {!mode && !modeError && 'Подключаемся к серверу…'}
           {modeError && (

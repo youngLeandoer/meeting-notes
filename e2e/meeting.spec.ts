@@ -153,3 +153,29 @@ test('Длинная локальная встреча показывает ис
   await page.getByText('Исходная реплика', { exact: true }).click();
   await expect(page.getByText(source, { exact: true })).toBeVisible();
 });
+
+test('Бесплатный исследовательский режим требует подтверждение данных перед отправкой', async ({
+  page,
+}) => {
+  await page.route('**/api/meetings/mode', (route) =>
+    route.fulfill({ json: { mode: 'freeinference' } }),
+  );
+  let calls = 0;
+  await page.route(endpoint, (route) => {
+    calls++;
+    expect(route.request().headers()['x-demo-data-confirmed']).toBe('true');
+    return route.fulfill({ json: { summary, tasks: [] } });
+  });
+  await page.reload();
+  await page.getByRole('textbox').fill('Вымышленная тестовая встреча.');
+  const button = page.getByRole('button', { name: 'Подвести итоги' });
+  await expect(button).toBeDisabled();
+  await page.getByRole('checkbox').check();
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.getByText(summary)).toBeVisible();
+  expect(calls).toBe(1);
+  await page.getByRole('textbox').fill('Другой текст.');
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
+  await expect(button).toBeDisabled();
+});
