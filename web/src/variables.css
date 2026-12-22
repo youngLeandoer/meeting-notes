@@ -1,0 +1,88 @@
+:root {
+  --white: #fff;
+  --slate-25: #fafbfe;
+  --slate-50: #f5f6fb;
+  --slate-100: #ebedf4;
+  --slate-200: #dce0ea;
+  --slate-400: #8790a4;
+  --slate-500: #697389;
+  --slate-600: #535d74;
+  --slate-900: #1b2036;
+  --violet-50: #f1eeff;
+  --violet-100: #e8e2ff;
+  --violet-300: #b7aaff;
+  --violet-500: #7051f5;
+  --violet-600: #6042e9;
+  --violet-700: #5234ce;
+  --red-600: #c03248;
+  --red-50: #fff2f3;
+  --mint-600: #19745d;
+  --mint-50: #e8f8f2;
+  --amber-700: #935722;
+  --amber-50: #fff4de;
+
+  --background: var(--slate-50);
+  --surface: var(--white);
+  --surface-subtle: var(--slate-25);
+  --border: var(--slate-200);
+  --border-light: var(--slate-100);
+  --text: var(--slate-900);
+  --text-secondary: var(--slate-600);
+  --text-muted: var(--slate-500);
+  --placeholder: var(--slate-400);
+  --accent: var(--violet-600);
+  --accent-hover: var(--violet-700);
+  --accent-light: var(--violet-50);
+  --accent-border: var(--violet-300);
+  --accent-on: var(--white);
+  --danger: var(--red-600);
+  --danger-bg: var(--red-50);
+  --success: var(--mint-600);
+  --success-bg: var(--mint-50);
+  --deadline: var(--amber-700);
+  --deadline-bg: var(--amber-50);
+  --shadow-card: 0 2px 4px #25274f04, 0 8px 26px #25274f06;
+  --shadow-dialog: 0 20px 70px #17133133;
+  --shadow-button: inset 0 1px 2px #ffffff42, 0 2px 4px #4823b31c;
+  --focus-ring: 0 0 0 3px #7051f51c;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 28px;
+  --s8: 32px;
+  --s10: 40px;
+  --s12: 48px;
+  --page-gutter: clamp(16px, 5vw, 68px);
+  --card-padding: var(--s6);
+  --font: 'Manrope Variable', Arial, sans-serif;
+  --title: 800 clamp(32px, 3.3vw, 42px)/1.2 var(--font);
+  --heading: 750 19px/1.35 var(--font);
+  --subheading: 750 16px/1.4 var(--font);
+  --lead: 500 16px/1.55 var(--font);
+  --body: 500 15px/1.65 var(--font);
+  --small: 550 14px/1.5 var(--font);
+  --caption: 550 13px/1.5 var(--font);
+  --button: 700 15px/1.4 var(--font);
+  --action: 650 14px/1.4 var(--font);
+}
+@media (max-width: 1000px) {
+  :root {
+    --card-padding: var(--s5);
+    --page-gutter: var(--s6);
+  }
+}
+@media (max-width: 600px) {
+  :root {
+    --card-padding: var(--s4);
+    --page-gutter: var(--s4);
+    --heading: 750 17px/1.4 var(--font);
+    --lead: 500 15px/1.5 var(--font);
+    --action: 650 13px/1.4 var(--font);
+  }
+}

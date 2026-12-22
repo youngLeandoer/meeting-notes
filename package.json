@@ -1,0 +1,52 @@
+{
+  "name": "meeting-notes",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"vite\"",
+    "dev:api": "ts-node --project server/tsconfig.json server/main.ts --dev",
+    "typecheck": "tsc --noEmit && tsc -p web/tsconfig.json",
+    "build": "tsc -p server/tsconfig.json && tsc -p web/tsconfig.json && vite build",
+    "start": "node dist/server/main.js",
+    "test": "node --test --require ts-node/register tests/*.test.ts",
+    "test:e2e": "npm run build && playwright test",
+    "demo": "concurrently -k -n api,web \"npm run dev:api -- --demo\" \"vite\""
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.6",
+    "@nestjs/common": "^11.1.13",
+    "@nestjs/core": "^11.1.13",
+    "@nestjs/platform-express": "^11.1.13",
+    "@nestjs/throttler": "^6.5.0",
+    "@tanstack/react-query": "^5.90.19",
+    "axios": "^1.13.5",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "dotenv": "^17.2.3",
+    "lucide-react": "^0.575.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-hook-form": "^7.71.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^22.19.11",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/supertest": "^6.0.3",
+    "@vitejs/plugin-react": "^5.1.4",
+    "concurrently": "^9.2.1",
+    "prettier": "^3.8.1",
+    "sass": "^1.97.3",
+    "supertest": "^7.2.2",
+    "ts-node": "^10.9.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.1"
+  }
+}
